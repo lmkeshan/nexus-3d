@@ -59,6 +59,12 @@ canvas {
   letter-spacing: -0.04em;
 }
 
+@media (max-aspect-ratio: 1/1) {
+  .wordmark {
+    padding-bottom: 30vh;
+  }
+}
+
 .stage {
   position: sticky;
   top: 0;
