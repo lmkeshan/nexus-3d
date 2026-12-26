@@ -136,12 +136,12 @@ function Scene({ scrollerRef }) {
     <>
       {/* Reflections (own Suspense so the car doesn't wait for them) */}
       <Suspense fallback={null}>
-        <Environment preset="city" environmentIntensity={1.5} />
+        <Environment preset="city" environmentIntensity={0.9} />
       </Suspense>
 
       <directionalLight
         position={[5, 8, 5]}
-        intensity={3}
+        intensity={1.6}
         color="#ffffff"
       />
 
@@ -160,12 +160,12 @@ function Scene({ scrollerRef }) {
       />
 
       {/* Base lighting */}
-      <ambientLight intensity={0.8} />
+      <ambientLight intensity={0.5} />
 
       <hemisphereLight
         color="#8a9cff"
         groundColor="#090018"
-        intensity={1.2}
+        intensity={0.7}
       />
 
       {/* Blue neon lighting */}
@@ -189,14 +189,14 @@ function Scene({ scrollerRef }) {
         position={[0, 8, 0]}
         angle={0.6}
         penumbra={1}
-        intensity={100}
+        intensity={50}
         color="#ffffff"
       />
 
       {/* Front illumination */}
       <directionalLight
         position={[0, 3, 6]}
-        intensity={2}
+        intensity={1.1}
       />
 
       {/* Dodge Demon */}
