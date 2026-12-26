@@ -3,32 +3,35 @@ import { Canvas, useFrame } from '@react-three/fiber'
 import { Suspense, useRef } from 'react'
 import { useGLTF, Center, Environment, Resize } from '@react-three/drei'
 import * as THREE from 'three'
+import Details from './components/Details'
 import './App.css'
 
 // The model file is thousands of units long, so scale it to a workable size
 const CAR_LENGTH = 4.5
 
 // Camera shots, played in order while scrolling down.
+// shift moves the car sideways to leave room for text
 // The car is centred at 0,0,0 with its nose pointing towards +z.
 const SHOTS = [
   // Full view
   { position: [5.8, 3, 5.8], target: [0, 0, 0], fov: 45 },
   // Zoom in on the front
-  { position: [1.8, 0.3, 5.2], target: [0, -0.1, 1.4], fov: 40 },
+  { position: [1.8, 0.3, 5.2], target: [0, -0.1, 1.4], fov: 40, shift: 0.17 },
   // Front wheel close-up
-  { position: [3, 0, 2.7], target: [0.8, -0.25, 1.4], fov: 32 },
+  { position: [3, 0, 2.7], target: [0.8, -0.25, 1.4], fov: 32, shift: 0.24 },
   // Side profile
   { position: [7, 0.5, 0], target: [0, 0, 0], fov: 45 },
   // Low rear view
-  { position: [3, 0.9, -5], target: [0, 0, -1], fov: 42 },
+  { position: [3, 0.9, -5], target: [0, 0, -1], fov: 42, shift: 0.17 },
   // Looking down from above
-  { position: [0, 7.5, 2.5], target: [0, 0, 0], fov: 45 },
+  { position: [0, 7.5, 2.5], target: [0, 0, 0], fov: 45, shift: -0.18 },
   // Pull back to the full view from the other side
-  { position: [-7.5, 3.5, 7.5], target: [0, 0, 0], fov: 45 }
-].map(({ position, target, fov }) => ({
+  { position: [-5.8, 2.7, 5.8], target: [0, 0, 0], fov: 45, shift: 0.17 }
+].map(({ position, target, fov, shift = 0 }) => ({
   position: new THREE.Vector3(...position),
   target: new THREE.Vector3(...target),
-  fov
+  fov,
+  shift
 }))
 
 function Car() {
@@ -108,7 +111,19 @@ function CameraRig({ scrollerRef }) {
       THREE.MathUtils.lerp(from.fov, to.fov, blend),
       smoothing
     )
-    camera.updateProjectionMatrix()
+
+    // sideways on wide screens, up on phones
+    const { width, height } = size
+    const wide = width > height
+    const shift = THREE.MathUtils.lerp(from.shift, to.shift, blend)
+    camera.setViewOffset(
+      width,
+      height,
+      wide ? -shift * width : 0,
+      wide ? 0 : height * 0.12,
+      width,
+      height
+    )
   })
 
   return null
@@ -214,6 +229,8 @@ function App() {
             <Scene scrollerRef={scrollerRef} />
           </Canvas>
         </div>
+
+        <Details />
       </div>
     </div>
   )

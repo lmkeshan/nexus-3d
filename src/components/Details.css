@@ -1,0 +1,122 @@
+/* let the mouse reach the canvas behind the text */
+.details {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  grid-auto-rows: 1fr;
+  pointer-events: none;
+}
+
+.detail {
+  display: flex;
+  align-items: center;
+  min-height: 0;
+  padding: 6rem clamp(1.25rem, 6vw, 7rem) 4rem;
+}
+
+.detail-low {
+  align-items: flex-end;
+  padding-bottom: 2.5rem;
+}
+
+.detail-right {
+  justify-content: flex-end;
+}
+
+.detail-split {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.copy {
+  width: min(24rem, 32vw);
+}
+
+.detail h2 {
+  font-size: clamp(1.9rem, 3.4vw, 3.5rem);
+  font-weight: 700;
+  font-stretch: 115%;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.detail p {
+  color: #b9b4cc;
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+
+.copy h2 + * {
+  margin-top: 1.25rem;
+}
+
+.detail .intro {
+  max-width: 24rem;
+  color: #edeaf6;
+}
+
+.detail a {
+  display: inline-block;
+  margin-top: 1.25rem;
+  color: #edeaf6;
+  text-underline-offset: 0.4em;
+  pointer-events: auto;
+}
+
+.detail dt {
+  color: #b9b4cc;
+}
+
+.stats {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5rem;
+  width: 100%;
+}
+
+.stats div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+}
+
+.stats dd {
+  font-size: clamp(1.4rem, 3.4vw, 3.5rem);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.specs {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.specs div {
+  display: grid;
+  grid-template-columns: 6rem 1fr;
+  gap: 1rem;
+}
+
+/* car on top, text below */
+@media (max-aspect-ratio: 1/1) {
+  .detail:not(.detail-split) {
+    align-items: flex-end;
+    justify-content: flex-start;
+    padding-bottom: 3.5rem;
+  }
+
+  .copy {
+    width: min(100%, 32rem);
+  }
+
+  .detail p {
+    font-size: 1rem;
+  }
+
+  .specs {
+    gap: 0.4rem;
+  }
+}
