@@ -1,6 +1,6 @@
 
 import { Canvas, useFrame } from '@react-three/fiber'
-import { Suspense } from 'react'
+import { Suspense, useRef } from 'react'
 import { useGLTF, Center, Environment, Resize } from '@react-three/drei'
 import * as THREE from 'three'
 import './App.css'
@@ -8,9 +8,28 @@ import './App.css'
 // The model file is thousands of units long, so scale it to a workable size
 const CAR_LENGTH = 4.5
 
-// Direction the camera looks from, and how far away it sits
-const CAMERA_DIRECTION = new THREE.Vector3(5, 3, 5).normalize()
-const CAMERA_DISTANCE = 11.5
+// Camera shots, played in order while scrolling down.
+// The car is centred at 0,0,0 with its nose pointing towards +z.
+const SHOTS = [
+  // Full view
+  { position: [7.5, 4.5, 7.5], target: [0, 0, 0], fov: 45 },
+  // Zoom in on the front
+  { position: [1.8, 0.3, 5.2], target: [0, -0.1, 1.4], fov: 40 },
+  // Front wheel close-up
+  { position: [3, 0, 2.7], target: [0.8, -0.25, 1.4], fov: 32 },
+  // Side profile
+  { position: [7, 0.5, 0], target: [0, 0, 0], fov: 45 },
+  // Low rear view
+  { position: [3, 0.9, -5], target: [0, 0, -1], fov: 42 },
+  // Looking down from above
+  { position: [0, 7.5, 2.5], target: [0, 0, 0], fov: 45 },
+  // Pull back to the full view from the other side
+  { position: [-7.5, 3.5, 7.5], target: [0, 0, 0], fov: 45 }
+].map(({ position, target, fov }) => ({
+  position: new THREE.Vector3(...position),
+  target: new THREE.Vector3(...target),
+  fov
+}))
 
 function Car() {
   const { scene } = useGLTF('/models/car.glb')
@@ -24,18 +43,44 @@ function Car() {
   )
 }
 
-// Smooth camera movement following the mouse
+// Moves the camera between shots on scroll, with a slight mouse follow
 
-function MouseTracking() {
+function CameraRig({ scrollerRef }) {
+  const progressRef = useRef(0)
+  const lookTarget = useRef(SHOTS[0].target.clone())
+
   useFrame(({ camera, pointer, size }, delta) => {
-    // Move back on portrait screens so the whole car stays in view
-    const aspect = size.width / size.height
-    const distance = CAMERA_DISTANCE / Math.min(aspect, 1)
+    // How far down the page we are, measured in shots
+    const { scrollTop, scrollHeight, clientHeight } = scrollerRef.current
+    const scrolled = THREE.MathUtils.clamp(
+      scrollTop / Math.max(scrollHeight - clientHeight, 1),
+      0,
+      1
+    )
 
-    // Convert the resting camera position into spherical coordinates
-    const spherical = new THREE.Spherical()
-      .setFromVector3(CAMERA_DIRECTION)
-    spherical.radius = distance
+    // Glide towards it, so the camera passes through the shots in between
+    progressRef.current = THREE.MathUtils.damp(
+      progressRef.current,
+      scrolled * (SHOTS.length - 1),
+      5,
+      delta
+    )
+
+    // Find the two shots we are between, easing in and out of each one
+    const progress = progressRef.current
+    const index = Math.min(Math.floor(progress), SHOTS.length - 2)
+    const from = SHOTS[index]
+    const to = SHOTS[index + 1]
+    const blend = THREE.MathUtils.smoothstep(progress - index, 0, 1)
+
+    const target = from.target.clone().lerp(to.target, blend)
+    const offset = from.position.clone().lerp(to.position, blend).sub(target)
+
+    // Move back on portrait screens so the subject stays in view
+    offset.divideScalar(Math.min(size.width / size.height, 1))
+
+    // Convert the camera offset into spherical coordinates
+    const spherical = new THREE.Spherical().setFromVector3(offset)
 
     // Small rotation based on mouse position
     spherical.theta -= pointer.x * 0.15
@@ -50,18 +95,27 @@ function MouseTracking() {
 
     const targetPosition = new THREE.Vector3()
       .setFromSpherical(spherical)
+      .add(target)
 
     // Smooth camera movement at the same speed on any refresh rate
-    camera.position.lerp(targetPosition, 1 - Math.exp(-2.5 * delta))
+    const smoothing = 1 - Math.exp(-5 * delta)
+    camera.position.lerp(targetPosition, smoothing)
+    lookTarget.current.lerp(target, smoothing)
+    camera.lookAt(lookTarget.current)
 
-    camera.lookAt(0, 0, 0)
+    camera.fov = THREE.MathUtils.lerp(
+      camera.fov,
+      THREE.MathUtils.lerp(from.fov, to.fov, blend),
+      smoothing
+    )
+    camera.updateProjectionMatrix()
   })
 
   return null
 }
 
 
-function Scene() {
+function Scene({ scrollerRef }) {
   return (
     <>
       {/* Reflections (own Suspense so the car doesn't wait for them) */}
@@ -137,25 +191,32 @@ function Scene() {
         <Car />
       </Suspense>
 
-      {/* Mouse tracking */}
-      <MouseTracking />
+      {/* Scroll and mouse camera movement */}
+      <CameraRig scrollerRef={scrollerRef} />
     </>
   )
 }
 
 function App() {
+  const scrollerRef = useRef(null)
+
   return (
-    <Canvas
-      camera={{
-        position: CAMERA_DIRECTION.clone()
-          .multiplyScalar(CAMERA_DISTANCE)
-          .toArray(),
-        fov: 45
-      }}
-      dpr={[1, 2]}
-    >
-      <Scene />
-    </Canvas>
+    <div className="scroller" ref={scrollerRef}>
+      {/* One screen of scrolling per shot; the canvas stays pinned */}
+      <div style={{ height: `${SHOTS.length * 100}%` }}>
+        <div className="stage">
+          <Canvas
+            camera={{
+              position: SHOTS[0].position.toArray(),
+              fov: SHOTS[0].fov
+            }}
+            dpr={[1, 2]}
+          >
+            <Scene scrollerRef={scrollerRef} />
+          </Canvas>
+        </div>
+      </div>
+    </div>
   )
 }
 
