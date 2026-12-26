@@ -8,6 +8,7 @@ import Details from './components/Details'
 import ErrorBoundary from './components/ErrorBoundary'
 import Loader from './components/Loader'
 import Navbar from './components/Navbar'
+import TyreMarks from './components/TyreMarks'
 import TyreSmoke from './components/TyreSmoke'
 import './App.css'
 
@@ -134,6 +135,7 @@ function Ready({ onReady }) {
 function Scene({ scrollerRef, onCarReady, onReflectionsReady }) {
   const progressRef = useRef(0)
   const burnoutRef = useRef(false)
+  const travelRef = useRef(0)
 
   return (
     <>
@@ -207,7 +209,12 @@ function Scene({ scrollerRef, onCarReady, onReflectionsReady }) {
 
       {/* Dodge Demon */}
       <Suspense fallback={null}>
-        <Car progressRef={progressRef} burnoutRef={burnoutRef} />
+        <Car
+          progressRef={progressRef}
+          burnoutRef={burnoutRef}
+          travelRef={travelRef}
+        />
+        <TyreMarks travelRef={travelRef} />
         <TyreSmoke burnoutRef={burnoutRef} />
         <Ready onReady={onCarReady} />
       </Suspense>
