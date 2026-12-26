@@ -6,12 +6,12 @@
   align-items: center;
   justify-content: space-between;
   padding: 1.25rem clamp(1.25rem, 4vw, 4rem) 2.5rem;
-  background: linear-gradient(#05050c 35%, transparent);
+  background: linear-gradient(var(--bg) 35%, transparent);
   pointer-events: none;
 }
 
 .navbar a {
-  color: #edeaf6;
+  color: var(--text);
   text-decoration: none;
   pointer-events: auto;
 }

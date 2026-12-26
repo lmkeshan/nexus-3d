@@ -1,3 +1,19 @@
+:root {
+  color-scheme: dark;
+  --bg: #05050c;
+  --text: #edeaf6;
+  --muted: #b9b4cc;
+  --scrollbar: #3a3f66;
+  --wordmark: #6d28e0;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #e6e3ef;
+  --text: #17131f;
+  --muted: #514b60;
+  --scrollbar: #a29bb8;
+}
 
 * {
   margin: 0;
@@ -15,8 +31,8 @@ body,
 }
 
 body {
-  background: #05050c;
-  color: #edeaf6;
+  background: var(--bg);
+  color: var(--text);
   font-family: 'Saira', 'Segoe UI', sans-serif;
 }
 
@@ -35,7 +51,7 @@ canvas {
   height: 100%;
   overflow-x: hidden;
   overflow-y: auto;
-  scrollbar-color: #3a3f66 transparent;
+  scrollbar-color: var(--scrollbar) transparent;
 }
 
 .track {
@@ -51,7 +67,7 @@ canvas {
   display: grid;
   place-items: center;
   padding-bottom: 12vh;
-  color: #6d28e0;
+  color: var(--wordmark);
   font-size: 25vw;
   font-weight: 800;
   font-stretch: 125%;

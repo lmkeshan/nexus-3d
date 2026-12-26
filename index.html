@@ -10,6 +10,12 @@
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Saira:wdth,wght@50..125,100..900&display=swap"
     />
+    <script>
+      // set the theme early so the page doesn't flash
+      const saved = localStorage.getItem('theme')
+      const prefersLight = matchMedia('(prefers-color-scheme: light)').matches
+      document.documentElement.dataset.theme = saved || (prefersLight ? 'light' : 'dark')
+    </script>
     <title>Nexus | Dodge Demon</title>
   </head>
   <body>

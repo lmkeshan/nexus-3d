@@ -44,7 +44,7 @@
 }
 
 .detail p {
-  color: #b9b4cc;
+  color: var(--muted);
   font-size: 1.05rem;
   line-height: 1.6;
 }
@@ -55,19 +55,19 @@
 
 .detail .intro {
   max-width: 24rem;
-  color: #edeaf6;
+  color: var(--text);
 }
 
 .detail a {
   display: inline-block;
   margin-top: 1.25rem;
-  color: #edeaf6;
+  color: var(--text);
   text-underline-offset: 0.4em;
   pointer-events: auto;
 }
 
 .detail dt {
-  color: #b9b4cc;
+  color: var(--muted);
 }
 
 .stats {
