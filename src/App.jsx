@@ -1,14 +1,12 @@
 
 import { Canvas, useFrame } from '@react-three/fiber'
 import { Suspense, useRef } from 'react'
-import { useGLTF, Center, Environment, Resize } from '@react-three/drei'
+import { Environment } from '@react-three/drei'
 import * as THREE from 'three'
+import Car from './components/Car'
 import Details from './components/Details'
 import Navbar from './components/Navbar'
 import './App.css'
-
-// The model file is thousands of units long, so scale it to a workable size
-const CAR_LENGTH = 4.5
 
 // Camera shots, played in order while scrolling down.
 // shift moves the car sideways to leave room for text
@@ -35,22 +33,9 @@ const SHOTS = [
   shift
 }))
 
-function Car() {
-  const { scene } = useGLTF('/models/car.glb')
-
-  return (
-    <Center>
-      <Resize scale={CAR_LENGTH}>
-        <primitive object={scene} />
-      </Resize>
-    </Center>
-  )
-}
-
 // Moves the camera between shots on scroll, with a slight mouse follow
 
-function CameraRig({ scrollerRef }) {
-  const progressRef = useRef(0)
+function CameraRig({ scrollerRef, progressRef }) {
   const lookTarget = useRef(SHOTS[0].target.clone())
 
   useFrame(({ camera, pointer, size }, delta) => {
@@ -132,6 +117,9 @@ function CameraRig({ scrollerRef }) {
 
 
 function Scene({ scrollerRef }) {
+  const progressRef = useRef(0)
+  const burnoutRef = useRef(false)
+
   return (
     <>
       {/* Reflections (own Suspense so the car doesn't wait for them) */}
@@ -201,11 +189,11 @@ function Scene({ scrollerRef }) {
 
       {/* Dodge Demon */}
       <Suspense fallback={null}>
-        <Car />
+        <Car progressRef={progressRef} burnoutRef={burnoutRef} />
       </Suspense>
 
       {/* Scroll and mouse camera movement */}
-      <CameraRig scrollerRef={scrollerRef} />
+      <CameraRig scrollerRef={scrollerRef} progressRef={progressRef} />
     </>
   )
 }
