@@ -1,3 +1,4 @@
+import ThemeToggle from './ThemeToggle'
 import './Navbar.css'
 
 function Navbar() {
@@ -10,6 +11,7 @@ function Navbar() {
         <a href="#performance">Performance</a>
         <a href="#engine">Engine</a>
         <a href="#specs">Specs</a>
+        <ThemeToggle />
       </div>
     </nav>
   )
