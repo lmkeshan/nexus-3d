@@ -12,7 +12,7 @@ const CAR_LENGTH = 4.5
 // The car is centred at 0,0,0 with its nose pointing towards +z.
 const SHOTS = [
   // Full view
-  { position: [7.5, 4.5, 7.5], target: [0, 0, 0], fov: 45 },
+  { position: [5.8, 3, 5.8], target: [0, 0, 0], fov: 45 },
   // Zoom in on the front
   { position: [1.8, 0.3, 5.2], target: [0, -0.1, 1.4], fov: 40 },
   // Front wheel close-up
@@ -143,9 +143,6 @@ function Scene({ scrollerRef }) {
         distance={20}
       />
 
-      {/* Background */}
-      <color attach="background" args={['#070711']} />
-
       {/* Base lighting */}
       <ambientLight intensity={0.8} />
 
@@ -203,7 +200,9 @@ function App() {
   return (
     <div className="scroller" ref={scrollerRef}>
       {/* One screen of scrolling per shot; the canvas stays pinned */}
-      <div style={{ height: `${SHOTS.length * 100}%` }}>
+      <div className="track" style={{ height: `${SHOTS.length * 100}%` }}>
+        <h1 className="wordmark">Demon</h1>
+
         <div className="stage">
           <Canvas
             camera={{

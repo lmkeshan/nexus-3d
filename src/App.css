@@ -15,7 +15,9 @@ body,
 }
 
 body {
-  background: #080812;
+  background: #05050c;
+  color: #edeaf6;
+  font-family: 'Saira', 'Segoe UI', sans-serif;
 }
 
 #root {
@@ -36,9 +38,31 @@ canvas {
   scrollbar-color: #3a3f66 transparent;
 }
 
+.track {
+  position: relative;
+}
+
+/* sits behind the car */
+.wordmark {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 100vh;
+  height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding-bottom: 12vh;
+  color: #6d28e0;
+  font-size: 25vw;
+  font-weight: 800;
+  font-stretch: 125%;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
 .stage {
   position: sticky;
   top: 0;
+  z-index: 1;
   height: 100vh;
   height: 100dvh;
 }
