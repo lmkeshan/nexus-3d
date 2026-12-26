@@ -7,48 +7,37 @@ import { splitWheels } from '../utils/splitWheels'
 // The model file is thousands of units long, so scale it to a workable size
 const CAR_LENGTH = 4.5
 
-// wheel speeds in radians per second
-const ROLL_SPEED = 3
-const BURNOUT_SPEED = 28
+// how far the wheels turn (radians) for each screen scrolled
+const TURN_PER_SCREEN = 10
+const MAX_SPEED = 30
 
-// shots where the rear tyres light up
-const BURNOUT_SHOTS = [0, 3, 4, 6]
-const BURNOUT_LENGTH = 1.8
-const BURNOUT_EVERY = 5
+// scroll faster than this (screens per second) for a burnout
+const BURNOUT_SCROLL = 0.9
+const BURNOUT_BOOST = 2.5
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
 
 function Car({ progressRef, burnoutRef }) {
   const { scene } = useGLTF('/models/car.glb')
   const axles = useMemo(() => splitWheels(scene), [scene])
-  const timer = useRef(0)
-  const rearSpeed = useRef(ROLL_SPEED)
+  const lastProgress = useRef(0)
 
-  useFrame((_, frameDelta) => {
-    if (reducedMotion.matches) {
-      burnoutRef.current = false
-      return
-    }
+  useFrame((_, delta) => {
+    if (delta === 0) return
 
-    // avoid a big jump after switching tabs
-    const delta = Math.min(frameDelta, 0.1)
+    // positive when scrolling down, negative when scrolling up
+    const scrollSpeed = (progressRef.current - lastProgress.current) / delta
+    lastProgress.current = progressRef.current
 
-    const shot = progressRef.current
-    const inShot = BURNOUT_SHOTS.some((number) => Math.abs(shot - number) < 0.4)
-    timer.current = inShot ? timer.current + delta : 0
-
-    const burning = inShot && timer.current % BURNOUT_EVERY < BURNOUT_LENGTH
+    const burning = scrollSpeed > BURNOUT_SCROLL && !reducedMotion.matches
     burnoutRef.current = burning
 
-    rearSpeed.current = THREE.MathUtils.damp(
-      rearSpeed.current,
-      burning ? BURNOUT_SPEED : ROLL_SPEED,
-      burning ? 6 : 2,
-      delta
-    )
+    const speed = scrollSpeed * TURN_PER_SCREEN
+    const rearSpeed = burning ? speed * BURNOUT_BOOST : speed
+    const limit = (value) => THREE.MathUtils.clamp(value, -MAX_SPEED, MAX_SPEED)
 
-    axles.front.rotateX(ROLL_SPEED * delta)
-    axles.rear.rotateX(rearSpeed.current * delta)
+    axles.front.rotateX(limit(speed) * delta)
+    axles.rear.rotateX(limit(rearSpeed) * delta)
   })
 
   return (
