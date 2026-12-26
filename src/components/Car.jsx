@@ -2,14 +2,11 @@ import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { useGLTF, Center, Resize } from '@react-three/drei'
 import * as THREE from 'three'
+import { TURN_PER_SCREEN } from '../utils/drivePath'
 import { splitWheels } from '../utils/splitWheels'
 
 // The model file is thousands of units long, so scale it to a workable size
 const CAR_LENGTH = 4.5
-const WHEEL_RADIUS = 0.327
-
-// how far the wheels turn (radians) for each screen scrolled
-const TURN_PER_SCREEN = 10
 const MAX_SPEED = 30
 
 // scroll faster than this (screens per second) for a burnout
@@ -18,7 +15,7 @@ const BURNOUT_BOOST = 2.5
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
 
-function Car({ progressRef, burnoutRef, travelRef }) {
+function Car({ progressRef, burnoutRef }) {
   const { scene } = useGLTF('/models/car.glb')
   const axles = useMemo(() => splitWheels(scene), [scene])
   const lastProgress = useRef(0)
@@ -36,9 +33,6 @@ function Car({ progressRef, burnoutRef, travelRef }) {
     const speed = scrollSpeed * TURN_PER_SCREEN
     const rearSpeed = burning ? speed * BURNOUT_BOOST : speed
     const limit = (value) => THREE.MathUtils.clamp(value, -MAX_SPEED, MAX_SPEED)
-
-    // how far the car would have rolled
-    travelRef.current += limit(speed) * delta * WHEEL_RADIUS
 
     axles.front.rotateX(limit(speed) * delta)
     axles.rear.rotateX(limit(rearSpeed) * delta)

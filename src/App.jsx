@@ -135,7 +135,6 @@ function Ready({ onReady }) {
 function Scene({ scrollerRef, onCarReady, onReflectionsReady }) {
   const progressRef = useRef(0)
   const burnoutRef = useRef(false)
-  const travelRef = useRef(0)
 
   return (
     <>
@@ -209,12 +208,8 @@ function Scene({ scrollerRef, onCarReady, onReflectionsReady }) {
 
       {/* Dodge Demon */}
       <Suspense fallback={null}>
-        <Car
-          progressRef={progressRef}
-          burnoutRef={burnoutRef}
-          travelRef={travelRef}
-        />
-        <TyreMarks travelRef={travelRef} />
+        <Car progressRef={progressRef} burnoutRef={burnoutRef} />
+        <TyreMarks shots={SHOTS} progressRef={progressRef} />
         <TyreSmoke burnoutRef={burnoutRef} />
         <Ready onReady={onCarReady} />
       </Suspense>
