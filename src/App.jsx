@@ -6,6 +6,7 @@ import * as THREE from 'three'
 import Car from './components/Car'
 import Details from './components/Details'
 import Navbar from './components/Navbar'
+import TyreSmoke from './components/TyreSmoke'
 import './App.css'
 
 // Camera shots, played in order while scrolling down.
@@ -190,6 +191,7 @@ function Scene({ scrollerRef }) {
       {/* Dodge Demon */}
       <Suspense fallback={null}>
         <Car progressRef={progressRef} burnoutRef={burnoutRef} />
+        <TyreSmoke burnoutRef={burnoutRef} />
       </Suspense>
 
       {/* Scroll and mouse camera movement */}
