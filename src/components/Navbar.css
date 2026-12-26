@@ -1,0 +1,48 @@
+.navbar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.25rem clamp(1.25rem, 4vw, 4rem) 2.5rem;
+  background: linear-gradient(#05050c 35%, transparent);
+  pointer-events: none;
+}
+
+.navbar a {
+  color: #edeaf6;
+  text-decoration: none;
+  pointer-events: auto;
+}
+
+.navbar-brand {
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-stretch: 125%;
+}
+
+.navbar-links {
+  display: flex;
+  gap: clamp(0.9rem, 3vw, 2.5rem);
+  font-size: 0.95rem;
+}
+
+.navbar-links a {
+  padding: 0.5rem 0;
+}
+
+.navbar-links a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.4em;
+}
+
+@media (max-width: 480px) {
+  .navbar-brand {
+    font-size: 1.05rem;
+  }
+
+  .navbar-links {
+    font-size: 0.82rem;
+  }
+}

@@ -4,6 +4,7 @@ import { Suspense, useRef } from 'react'
 import { useGLTF, Center, Environment, Resize } from '@react-three/drei'
 import * as THREE from 'three'
 import Details from './components/Details'
+import Navbar from './components/Navbar'
 import './App.css'
 
 // The model file is thousands of units long, so scale it to a workable size
@@ -213,26 +214,29 @@ function App() {
   const scrollerRef = useRef(null)
 
   return (
-    <div className="scroller" ref={scrollerRef}>
-      {/* One screen of scrolling per shot; the canvas stays pinned */}
-      <div className="track" style={{ height: `${SHOTS.length * 100}%` }}>
-        <h1 className="wordmark">Demon</h1>
+    <>
+      <Navbar />
+      <div className="scroller" ref={scrollerRef}>
+        {/* One screen of scrolling per shot; the canvas stays pinned */}
+        <div className="track" style={{ height: `${SHOTS.length * 100}%` }}>
+          <h1 className="wordmark">Demon</h1>
 
-        <div className="stage">
-          <Canvas
-            camera={{
-              position: SHOTS[0].position.toArray(),
-              fov: SHOTS[0].fov
-            }}
-            dpr={[1, 2]}
-          >
-            <Scene scrollerRef={scrollerRef} />
-          </Canvas>
+          <div className="stage">
+            <Canvas
+              camera={{
+                position: SHOTS[0].position.toArray(),
+                fov: SHOTS[0].fov
+              }}
+              dpr={[1, 2]}
+            >
+              <Scene scrollerRef={scrollerRef} />
+            </Canvas>
+          </div>
+
+          <Details />
         </div>
-
-        <Details />
       </div>
-    </div>
+    </>
   )
 }
 

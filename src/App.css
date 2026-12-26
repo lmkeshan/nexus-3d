@@ -66,3 +66,9 @@ canvas {
   height: 100vh;
   height: 100dvh;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .scroller {
+    scroll-behavior: smooth;
+  }
+}
