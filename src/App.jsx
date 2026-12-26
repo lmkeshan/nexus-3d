@@ -1,10 +1,12 @@
 
 import { Canvas, useFrame } from '@react-three/fiber'
-import { Suspense, useRef } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import { Environment } from '@react-three/drei'
 import * as THREE from 'three'
 import Car from './components/Car'
 import Details from './components/Details'
+import ErrorBoundary from './components/ErrorBoundary'
+import Loader from './components/Loader'
 import Navbar from './components/Navbar'
 import TyreSmoke from './components/TyreSmoke'
 import './App.css'
@@ -116,17 +118,32 @@ function CameraRig({ scrollerRef, progressRef }) {
   return null
 }
 
+// Calls onReady once everything next to it has loaded and been drawn
 
-function Scene({ scrollerRef }) {
+function Ready({ onReady }) {
+  const frames = useRef(0)
+
+  useFrame(() => {
+    frames.current += 1
+    if (frames.current === 3) onReady()
+  })
+
+  return null
+}
+
+function Scene({ scrollerRef, onCarReady, onReflectionsReady }) {
   const progressRef = useRef(0)
   const burnoutRef = useRef(false)
 
   return (
     <>
       {/* Reflections (own Suspense so the car doesn't wait for them) */}
-      <Suspense fallback={null}>
-        <Environment preset="city" environmentIntensity={0.9} />
-      </Suspense>
+      <ErrorBoundary onError={onReflectionsReady}>
+        <Suspense fallback={null}>
+          <Environment preset="city" environmentIntensity={0.9} />
+          <Ready onReady={onReflectionsReady} />
+        </Suspense>
+      </ErrorBoundary>
 
       <directionalLight
         position={[5, 8, 5]}
@@ -192,6 +209,7 @@ function Scene({ scrollerRef }) {
       <Suspense fallback={null}>
         <Car progressRef={progressRef} burnoutRef={burnoutRef} />
         <TyreSmoke burnoutRef={burnoutRef} />
+        <Ready onReady={onCarReady} />
       </Suspense>
 
       {/* Scroll and mouse camera movement */}
@@ -202,28 +220,49 @@ function Scene({ scrollerRef }) {
 
 function App() {
   const scrollerRef = useRef(null)
+  const [carReady, setCarReady] = useState(false)
+  const [reflectionsReady, setReflectionsReady] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const loaded = carReady && reflectionsReady
+
+  // don't let slow reflections hold up the page
+  useEffect(() => {
+    if (!carReady) return
+    const timer = setTimeout(() => setReflectionsReady(true), 3000)
+    return () => clearTimeout(timer)
+  }, [carReady])
 
   return (
     <>
-      <Navbar />
-      <div className="scroller" ref={scrollerRef}>
-        {/* One screen of scrolling per shot; the canvas stays pinned */}
-        <div className="track" style={{ height: `${SHOTS.length * 100}%` }}>
-          <h1 className="wordmark">Demon</h1>
+      <Loader done={loaded} failed={failed} />
 
-          <div className="stage">
-            <Canvas
-              camera={{
-                position: SHOTS[0].position.toArray(),
-                fov: SHOTS[0].fov
-              }}
-              dpr={[1, 2]}
-            >
-              <Scene scrollerRef={scrollerRef} />
-            </Canvas>
+      <div className="page" inert={!loaded}>
+        <Navbar />
+        <div className="scroller" ref={scrollerRef}>
+          {/* One screen of scrolling per shot; the canvas stays pinned */}
+          <div className="track" style={{ height: `${SHOTS.length * 100}%` }}>
+            <h1 className="wordmark">Demon</h1>
+
+            <div className="stage">
+              <ErrorBoundary onError={() => setFailed(true)}>
+                <Canvas
+                  camera={{
+                    position: SHOTS[0].position.toArray(),
+                    fov: SHOTS[0].fov
+                  }}
+                  dpr={[1, 2]}
+                >
+                  <Scene
+                    scrollerRef={scrollerRef}
+                    onCarReady={() => setCarReady(true)}
+                    onReflectionsReady={() => setReflectionsReady(true)}
+                  />
+                </Canvas>
+              </ErrorBoundary>
+            </div>
+
+            <Details />
           </div>
-
-          <Details />
         </div>
       </div>
     </>

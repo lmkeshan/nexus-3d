@@ -47,8 +47,12 @@ canvas {
   display: block;
 }
 
+.page,
 .scroller {
   height: 100%;
+}
+
+.scroller {
   overflow-x: hidden;
   overflow-y: auto;
   scrollbar-color: var(--scrollbar) transparent;
