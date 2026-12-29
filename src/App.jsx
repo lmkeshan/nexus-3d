@@ -15,6 +15,7 @@ import TyreMarks from './components/TyreMarks'
 import TyreSmoke from './components/TyreSmoke'
 import { createDrivePath } from './utils/drivePath'
 import { useHorn } from './utils/useHorn'
+import { useScrollLimit } from './utils/useScrollLimit'
 import './App.css'
 
 // screens of scrolling before the first shot
@@ -49,6 +50,9 @@ const SHOTS = [
 
 const PATH = createDrivePath(SHOTS)
 
+// fastest the car moves between shots (per second), for touch flicks and menu links
+const MAX_SHOT_SPEED = 2.5
+
 // Moves the camera between shots on scroll, with a slight mouse follow
 
 function CameraRig({ scrollerRef, progressRef, entryRef }) {
@@ -61,12 +65,9 @@ function CameraRig({ scrollerRef, progressRef, entryRef }) {
     const scrolled = THREE.MathUtils.clamp(screens - OPENING_SCREENS, 0, SHOTS.length - 1)
 
     // Glide towards it, so the camera passes through the shots in between
-    progressRef.current = THREE.MathUtils.damp(
-      progressRef.current,
-      scrolled,
-      5,
-      delta
-    )
+    const next = THREE.MathUtils.damp(progressRef.current, scrolled, 5, delta)
+    const limit = MAX_SHOT_SPEED * delta
+    progressRef.current += THREE.MathUtils.clamp(next - progressRef.current, -limit, limit)
 
     // 1 is off screen to the right, 0 is in place
     const waiting = 1 - THREE.MathUtils.clamp(
@@ -250,6 +251,7 @@ function App() {
   const [soundOn, setSoundOn] = useState(false)
 
   useHorn(honkedAtRef)
+  useScrollLimit(scrollerRef)
 
   return (
     <>
