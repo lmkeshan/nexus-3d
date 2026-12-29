@@ -1,7 +1,6 @@
 
 import { Canvas, useFrame } from '@react-three/fiber'
-import { Suspense, useEffect, useRef, useState } from 'react'
-import { Environment } from '@react-three/drei'
+import { Suspense, useRef, useState } from 'react'
 import * as THREE from 'three'
 import Car from './components/Car'
 import Details from './components/Details'
@@ -10,6 +9,7 @@ import Headlights from './components/Headlights'
 import Loader from './components/Loader'
 import Navbar from './components/Navbar'
 import Opening from './components/Opening'
+import Reflections from './components/Reflections'
 import TyreMarks from './components/TyreMarks'
 import TyreSmoke from './components/TyreSmoke'
 import { createDrivePath } from './utils/drivePath'
@@ -150,20 +150,14 @@ function Ready({ onReady }) {
   return null
 }
 
-function Scene({ scrollerRef, honkedAtRef, onCarReady, onReflectionsReady }) {
+function Scene({ scrollerRef, honkedAtRef, onReady }) {
   const progressRef = useRef(0)
   const burnoutRef = useRef(false)
   const entryRef = useRef(1)
 
   return (
     <>
-      {/* Reflections (own Suspense so the car doesn't wait for them) */}
-      <ErrorBoundary onError={onReflectionsReady}>
-        <Suspense fallback={null}>
-          <Environment preset="city" environmentIntensity={0.9} />
-          <Ready onReady={onReflectionsReady} />
-        </Suspense>
-      </ErrorBoundary>
+      <Reflections />
 
       <directionalLight
         position={[5, 8, 5]}
@@ -231,7 +225,7 @@ function Scene({ scrollerRef, honkedAtRef, onCarReady, onReflectionsReady }) {
         <Headlights honkedAtRef={honkedAtRef} />
         <TyreMarks path={PATH} progressRef={progressRef} entryRef={entryRef} />
         <TyreSmoke burnoutRef={burnoutRef} />
-        <Ready onReady={onCarReady} />
+        <Ready onReady={onReady} />
       </Suspense>
 
       {/* Scroll and mouse camera movement */}
@@ -247,19 +241,10 @@ function Scene({ scrollerRef, honkedAtRef, onCarReady, onReflectionsReady }) {
 function App() {
   const scrollerRef = useRef(null)
   const honkedAtRef = useRef(-Infinity)
-  const [carReady, setCarReady] = useState(false)
-  const [reflectionsReady, setReflectionsReady] = useState(false)
+  const [loaded, setLoaded] = useState(false)
   const [failed, setFailed] = useState(false)
-  const loaded = carReady && reflectionsReady
 
   useHorn(honkedAtRef)
-
-  // don't let slow reflections hold up the page
-  useEffect(() => {
-    if (!carReady) return
-    const timer = setTimeout(() => setReflectionsReady(true), 3000)
-    return () => clearTimeout(timer)
-  }, [carReady])
 
   return (
     <>
@@ -286,8 +271,7 @@ function App() {
                   <Scene
                     scrollerRef={scrollerRef}
                     honkedAtRef={honkedAtRef}
-                    onCarReady={() => setCarReady(true)}
-                    onReflectionsReady={() => setReflectionsReady(true)}
+                    onReady={() => setLoaded(true)}
                   />
                 </Canvas>
               </ErrorBoundary>
