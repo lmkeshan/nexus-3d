@@ -62,30 +62,6 @@ canvas {
   position: relative;
 }
 
-/* sits behind the car */
-.wordmark {
-  position: absolute;
-  inset: 100vh 0 auto;
-  inset: 100dvh 0 auto;
-  height: 100vh;
-  height: 100dvh;
-  display: grid;
-  place-items: center;
-  padding-bottom: 12vh;
-  color: var(--wordmark);
-  font-size: 25vw;
-  font-weight: 800;
-  font-stretch: 125%;
-  line-height: 1;
-  letter-spacing: -0.04em;
-}
-
-@media (max-aspect-ratio: 1/1) {
-  .wordmark {
-    padding-bottom: 30vh;
-  }
-}
-
 .stage {
   position: sticky;
   top: 0;

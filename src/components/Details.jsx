@@ -24,7 +24,7 @@ function Details() {
       <section id="top" />
 
       <section id="demon" className="detail detail-low">
-        <p className="intro">
+        <p className="intro intro-fade">
           The 2018 Dodge Challenger SRT Demon. A road car built for the drag strip.
         </p>
       </section>

@@ -9,6 +9,7 @@ import ErrorBoundary from './components/ErrorBoundary'
 import Headlights from './components/Headlights'
 import Loader from './components/Loader'
 import Navbar from './components/Navbar'
+import Opening from './components/Opening'
 import TyreMarks from './components/TyreMarks'
 import TyreSmoke from './components/TyreSmoke'
 import { createDrivePath } from './utils/drivePath'
@@ -272,9 +273,8 @@ function App() {
             className="track"
             style={{ height: `${(OPENING_SCREENS + SHOTS.length) * 100}%` }}
           >
-            <h1 className="wordmark">Demon</h1>
-
             <div className="stage">
+              <Opening scrollerRef={scrollerRef} />
               <ErrorBoundary onError={() => setFailed(true)}>
                 <Canvas
                   camera={{

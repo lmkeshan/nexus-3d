@@ -1,0 +1,59 @@
+/* fades out as the car comes in */
+.opening {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #02030a;
+  opacity: calc((1.7 - var(--scroll, 0)) / 0.45);
+}
+
+.opening-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* the headlights shine through the letters */
+.wordmark {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--wordmark);
+  font-size: 25vw;
+  font-weight: 800;
+  font-stretch: 125%;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  mix-blend-mode: screen;
+  opacity: calc((var(--scroll, 0) - 0.2) / 0.7);
+}
+
+.intro-fade {
+  opacity: calc((1.35 - var(--scroll, 0)) / 0.25);
+}
+
+/* arrives with the car */
+#design .copy {
+  opacity: calc((var(--scroll, 0) - 1.45) / 0.35);
+}
+
+/* light text while the photo is behind it, in both themes */
+:root[data-opening] .navbar,
+.detail .intro-fade {
+  --bg: #02030a;
+  --text: #edeaf6;
+}
+
+/* phones only fit one pair of headlights */
+@media (max-aspect-ratio: 1/1) {
+  .opening-photo {
+    object-position: 22% 50%;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .opening-photo {
+    transform: scale(calc(1 + var(--scroll, 0) * 0.07));
+  }
+}
