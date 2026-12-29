@@ -44,7 +44,12 @@
   }
 
   .navbar-links {
-    gap: 0.5rem;
+    gap: 0.4rem;
     font-size: 0.76rem;
+  }
+
+  .navbar-links .icon-button {
+    width: 1.8rem;
+    margin: 0 -0.2rem;
   }
 }

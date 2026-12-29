@@ -4,6 +4,7 @@ import { Suspense, useRef, useState } from 'react'
 import * as THREE from 'three'
 import Car from './components/Car'
 import Details from './components/Details'
+import EngineSound from './components/EngineSound'
 import ErrorBoundary from './components/ErrorBoundary'
 import Headlights from './components/Headlights'
 import Loader from './components/Loader'
@@ -150,7 +151,7 @@ function Ready({ onReady }) {
   return null
 }
 
-function Scene({ scrollerRef, honkedAtRef, onReady }) {
+function Scene({ scrollerRef, honkedAtRef, soundOn, onReady }) {
   const progressRef = useRef(0)
   const burnoutRef = useRef(false)
   const entryRef = useRef(1)
@@ -225,6 +226,9 @@ function Scene({ scrollerRef, honkedAtRef, onReady }) {
         <Headlights honkedAtRef={honkedAtRef} />
         <TyreMarks path={PATH} progressRef={progressRef} entryRef={entryRef} />
         <TyreSmoke burnoutRef={burnoutRef} />
+        {soundOn && (
+          <EngineSound progressRef={progressRef} burnoutRef={burnoutRef} entryRef={entryRef} />
+        )}
         <Ready onReady={onReady} />
       </Suspense>
 
@@ -243,6 +247,7 @@ function App() {
   const honkedAtRef = useRef(-Infinity)
   const [loaded, setLoaded] = useState(false)
   const [failed, setFailed] = useState(false)
+  const [soundOn, setSoundOn] = useState(false)
 
   useHorn(honkedAtRef)
 
@@ -251,7 +256,7 @@ function App() {
       <Loader done={loaded} failed={failed} />
 
       <div className="page" inert={!loaded}>
-        <Navbar />
+        <Navbar soundOn={soundOn} onSoundToggle={() => setSoundOn(!soundOn)} />
         <div className="scroller" ref={scrollerRef}>
           {/* The opening, then one screen of scrolling per shot; the canvas stays pinned */}
           <div
@@ -271,6 +276,7 @@ function App() {
                   <Scene
                     scrollerRef={scrollerRef}
                     honkedAtRef={honkedAtRef}
+                    soundOn={soundOn}
                     onReady={() => setLoaded(true)}
                   />
                 </Canvas>
