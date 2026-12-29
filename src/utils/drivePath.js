@@ -8,12 +8,12 @@ const DISTANCE_PER_SCREEN = TURN_PER_SCREEN * WHEEL_RADIUS
 
 const STEP = 0.05
 
-// the drive in from behind the wordmark, and how much it turns on the way
-export const DRIVE_IN = 6.5
-const DRIVE_IN_TURN = 1.1
+// the drive in from the right, and how much it turns on the way
+export const DRIVE_IN = 20
+const DRIVE_IN_TURN = -0.8
 
 // road before the first shot, long enough for the marks behind the car
-const LEAD = 16
+const LEAD = 30
 
 // sharpest turn allowed, in radians per unit driven
 const MAX_BEND = 0.4

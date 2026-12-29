@@ -31,7 +31,7 @@ function Car({ progressRef, burnoutRef, driveInRef }) {
     const burning = scrollSpeed > BURNOUT_SCROLL && !reducedMotion.matches
     burnoutRef.current = burning
 
-    // rolling in from behind the wordmark
+    // rolling in from the right
     const driveInSpeed = (driveInRef.current - lastDriveIn.current) / delta
     lastDriveIn.current = driveInRef.current
 
