@@ -8,12 +8,11 @@ const DISTANCE_PER_SCREEN = TURN_PER_SCREEN * WHEEL_RADIUS
 
 const STEP = 0.05
 
-// the drive in from the right, and how much it turns on the way
-export const DRIVE_IN = 20
-const DRIVE_IN_TURN = -0.8
+// how far the car rolls while it slides in
+export const ENTRY_DISTANCE = 6
 
-// road before the first shot, long enough for the marks behind the car
-const LEAD = 30
+// straight road before the first shot, long enough for the marks behind the car
+const LEAD = 16
 
 // sharpest turn allowed, in radians per unit driven
 const MAX_BEND = 0.4
@@ -37,16 +36,15 @@ export function createDrivePath(shots) {
   const points = []
   let x = 0
   let z = 0
-  let heading = DRIVE_IN_TURN
+  let heading = 0
 
   for (let i = 0; i <= Math.ceil((LEAD + end) / STEP); i++) {
     const distance = i * STEP - LEAD
     points.push({ distance, x, z, heading })
 
-    let turn =
+    const turn =
       viewAngle(shots, distance / DISTANCE_PER_SCREEN) -
       viewAngle(shots, (distance + STEP) / DISTANCE_PER_SCREEN)
-    if (distance >= -DRIVE_IN && distance < 0) turn = -DRIVE_IN_TURN * (STEP / DRIVE_IN)
     heading += THREE.MathUtils.clamp(turn, -MAX_BEND * STEP, MAX_BEND * STEP)
     x += Math.sin(heading) * STEP
     z += Math.cos(heading) * STEP

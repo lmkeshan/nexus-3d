@@ -5,7 +5,6 @@ import { Environment } from '@react-three/drei'
 import * as THREE from 'three'
 import Car from './components/Car'
 import Details from './components/Details'
-import DriveIn from './components/DriveIn'
 import ErrorBoundary from './components/ErrorBoundary'
 import Headlights from './components/Headlights'
 import Loader from './components/Loader'
@@ -16,13 +15,18 @@ import { createDrivePath } from './utils/drivePath'
 import { useHorn } from './utils/useHorn'
 import './App.css'
 
+// screens of scrolling before the first shot
+const OPENING_SCREENS = 2
+
+// where in the opening the car slides in, and how far (in screen widths)
+const ENTRY_START = 1.4
+const ENTRY_SHIFT = 1.1
+
 // Camera shots, played in order while scrolling down.
 // shift moves the car sideways to leave room for text
 // The car is centred at 0,0,0 with its nose pointing towards +z.
 const SHOTS = [
-  // Full view
-  { position: [5.8, 3, 5.8], target: [0, 0, 0], fov: 45 },
-  // Zoom in on the front
+  // Low front view
   { position: [1.8, 0.3, 5.2], target: [0, -0.1, 1.4], fov: 40, shift: 0.17 },
   // Front wheel close-up
   { position: [3, 0, 2.7], target: [0.8, -0.25, 1.4], fov: 32, shift: 0.24 },
@@ -45,25 +49,30 @@ const PATH = createDrivePath(SHOTS)
 
 // Moves the camera between shots on scroll, with a slight mouse follow
 
-function CameraRig({ scrollerRef, progressRef }) {
+function CameraRig({ scrollerRef, progressRef, entryRef }) {
   const lookTarget = useRef(SHOTS[0].target.clone())
 
   useFrame(({ camera, pointer, size }, delta) => {
     // How far down the page we are, measured in shots
-    const { scrollTop, scrollHeight, clientHeight } = scrollerRef.current
-    const scrolled = THREE.MathUtils.clamp(
-      scrollTop / Math.max(scrollHeight - clientHeight, 1),
-      0,
-      1
-    )
+    const { scrollTop, clientHeight } = scrollerRef.current
+    const screens = scrollTop / Math.max(clientHeight, 1)
+    const scrolled = THREE.MathUtils.clamp(screens - OPENING_SCREENS, 0, SHOTS.length - 1)
 
     // Glide towards it, so the camera passes through the shots in between
     progressRef.current = THREE.MathUtils.damp(
       progressRef.current,
-      scrolled * (SHOTS.length - 1),
+      scrolled,
       5,
       delta
     )
+
+    // 1 is off screen to the right, 0 is in place
+    const waiting = 1 - THREE.MathUtils.clamp(
+      (screens - ENTRY_START) / (OPENING_SCREENS - ENTRY_START),
+      0,
+      1
+    )
+    entryRef.current = THREE.MathUtils.damp(entryRef.current, waiting ** 2, 5, delta)
 
     // Find the two shots we are between, easing in and out of each one
     const progress = progressRef.current
@@ -112,10 +121,12 @@ function CameraRig({ scrollerRef, progressRef }) {
     const { width, height } = size
     const wide = width > height
     const shift = THREE.MathUtils.lerp(from.shift, to.shift, blend)
+    // slide the picture instead of the car, so the angle never changes
+    const entry = entryRef.current * ENTRY_SHIFT
     camera.setViewOffset(
       width,
       height,
-      wide ? -shift * width : 0,
+      -(wide ? shift + entry : entry) * width,
       wide ? 0 : height * 0.12,
       width,
       height
@@ -138,10 +149,10 @@ function Ready({ onReady }) {
   return null
 }
 
-function Scene({ scrollerRef, honkedAtRef, started, onCarReady, onReflectionsReady }) {
+function Scene({ scrollerRef, honkedAtRef, onCarReady, onReflectionsReady }) {
   const progressRef = useRef(0)
   const burnoutRef = useRef(false)
-  const driveInRef = useRef(0)
+  const entryRef = useRef(1)
 
   return (
     <>
@@ -215,17 +226,19 @@ function Scene({ scrollerRef, honkedAtRef, started, onCarReady, onReflectionsRea
 
       {/* Dodge Demon */}
       <Suspense fallback={null}>
-        <DriveIn path={PATH} started={started} driveInRef={driveInRef}>
-          <Car progressRef={progressRef} burnoutRef={burnoutRef} driveInRef={driveInRef} />
-          <Headlights honkedAtRef={honkedAtRef} />
-          <TyreMarks path={PATH} progressRef={progressRef} driveInRef={driveInRef} />
-        </DriveIn>
+        <Car progressRef={progressRef} burnoutRef={burnoutRef} entryRef={entryRef} />
+        <Headlights honkedAtRef={honkedAtRef} />
+        <TyreMarks path={PATH} progressRef={progressRef} entryRef={entryRef} />
         <TyreSmoke burnoutRef={burnoutRef} />
         <Ready onReady={onCarReady} />
       </Suspense>
 
       {/* Scroll and mouse camera movement */}
-      <CameraRig scrollerRef={scrollerRef} progressRef={progressRef} />
+      <CameraRig
+        scrollerRef={scrollerRef}
+        progressRef={progressRef}
+        entryRef={entryRef}
+      />
     </>
   )
 }
@@ -254,8 +267,11 @@ function App() {
       <div className="page" inert={!loaded}>
         <Navbar />
         <div className="scroller" ref={scrollerRef}>
-          {/* One screen of scrolling per shot; the canvas stays pinned */}
-          <div className="track" style={{ height: `${SHOTS.length * 100}%` }}>
+          {/* The opening, then one screen of scrolling per shot; the canvas stays pinned */}
+          <div
+            className="track"
+            style={{ height: `${(OPENING_SCREENS + SHOTS.length) * 100}%` }}
+          >
             <h1 className="wordmark">Demon</h1>
 
             <div className="stage">
@@ -270,7 +286,6 @@ function App() {
                   <Scene
                     scrollerRef={scrollerRef}
                     honkedAtRef={honkedAtRef}
-                    started={loaded}
                     onCarReady={() => setCarReady(true)}
                     onReflectionsReady={() => setReflectionsReady(true)}
                   />

@@ -16,11 +16,14 @@ const specs = [
   ['Top speed', '168 mph']
 ]
 
-// one section per camera shot, same order as SHOTS in App.jsx
+// two opening screens, then one section per camera shot,
+// same order as SHOTS in App.jsx
 function Details() {
   return (
     <main className="details">
-      <section id="top" className="detail detail-low">
+      <section id="top" />
+
+      <section id="demon" className="detail detail-low">
         <p className="intro">
           The 2018 Dodge Challenger SRT Demon. A road car built for the drag strip.
         </p>

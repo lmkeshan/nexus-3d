@@ -65,7 +65,8 @@ canvas {
 /* sits behind the car */
 .wordmark {
   position: absolute;
-  inset: 0 0 auto;
+  inset: 100vh 0 auto;
+  inset: 100dvh 0 auto;
   height: 100vh;
   height: 100dvh;
   display: grid;

@@ -1,6 +1,7 @@
 import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
+import { ENTRY_DISTANCE } from '../utils/drivePath'
 
 // same red as the brake calipers
 const COLOR = '#ff2f45'
@@ -76,7 +77,7 @@ function createStrips(points) {
   return geometry
 }
 
-function TyreMarks({ path, progressRef, driveInRef }) {
+function TyreMarks({ path, progressRef, entryRef }) {
   const roadRef = useRef()
   const geometry = useMemo(() => createStrips(path.points), [path])
   const material = useMemo(
@@ -97,7 +98,10 @@ function TyreMarks({ path, progressRef, driveInRef }) {
 
   // the car stays put, so move and turn the road under it
   useFrame(() => {
-    const { distance, x, z, heading } = path.at(progressRef.current, driveInRef.current)
+    const { distance, x, z, heading } = path.at(
+      progressRef.current,
+      -entryRef.current * ENTRY_DISTANCE
+    )
     const road = roadRef.current
     road.rotation.y = -heading
     road.children[0].position.set(-x, 0, -z)

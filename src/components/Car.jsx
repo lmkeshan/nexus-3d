@@ -2,7 +2,7 @@ import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { useGLTF, Center, Resize } from '@react-three/drei'
 import * as THREE from 'three'
-import { TURN_PER_SCREEN, WHEEL_RADIUS } from '../utils/drivePath'
+import { ENTRY_DISTANCE, TURN_PER_SCREEN, WHEEL_RADIUS } from '../utils/drivePath'
 import { splitWheels } from '../utils/splitWheels'
 
 // The model file is thousands of units long, so scale it to a workable size
@@ -15,11 +15,11 @@ const BURNOUT_BOOST = 2.5
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
 
-function Car({ progressRef, burnoutRef, driveInRef }) {
+function Car({ progressRef, burnoutRef, entryRef }) {
   const { scene } = useGLTF('/models/car.glb')
   const axles = useMemo(() => splitWheels(scene), [scene])
   const lastProgress = useRef(0)
-  const lastDriveIn = useRef(0)
+  const lastEntry = useRef(1)
 
   useFrame((_, delta) => {
     if (delta === 0) return
@@ -32,10 +32,10 @@ function Car({ progressRef, burnoutRef, driveInRef }) {
     burnoutRef.current = burning
 
     // rolling in from the right
-    const driveInSpeed = (driveInRef.current - lastDriveIn.current) / delta
-    lastDriveIn.current = driveInRef.current
+    const entrySpeed = ((lastEntry.current - entryRef.current) / delta) * ENTRY_DISTANCE
+    lastEntry.current = entryRef.current
 
-    const speed = scrollSpeed * TURN_PER_SCREEN + driveInSpeed / WHEEL_RADIUS
+    const speed = scrollSpeed * TURN_PER_SCREEN + entrySpeed / WHEEL_RADIUS
     const rearSpeed = burning ? speed * BURNOUT_BOOST : speed
     const limit = (value) => THREE.MathUtils.clamp(value, -MAX_SPEED, MAX_SPEED)
 
