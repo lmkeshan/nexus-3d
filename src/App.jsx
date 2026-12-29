@@ -5,11 +5,14 @@ import { Environment } from '@react-three/drei'
 import * as THREE from 'three'
 import Car from './components/Car'
 import Details from './components/Details'
+import DriveIn from './components/DriveIn'
 import ErrorBoundary from './components/ErrorBoundary'
 import Loader from './components/Loader'
 import Navbar from './components/Navbar'
 import TyreMarks from './components/TyreMarks'
 import TyreSmoke from './components/TyreSmoke'
+import WordmarkMask from './components/WordmarkMask'
+import { createDrivePath } from './utils/drivePath'
 import './App.css'
 
 // Camera shots, played in order while scrolling down.
@@ -36,6 +39,8 @@ const SHOTS = [
   fov,
   shift
 }))
+
+const PATH = createDrivePath(SHOTS)
 
 // Moves the camera between shots on scroll, with a slight mouse follow
 
@@ -132,9 +137,10 @@ function Ready({ onReady }) {
   return null
 }
 
-function Scene({ scrollerRef, onCarReady, onReflectionsReady }) {
+function Scene({ scrollerRef, wordmarkRef, started, onCarReady, onReflectionsReady }) {
   const progressRef = useRef(0)
   const burnoutRef = useRef(false)
+  const driveInRef = useRef(0)
 
   return (
     <>
@@ -208,8 +214,11 @@ function Scene({ scrollerRef, onCarReady, onReflectionsReady }) {
 
       {/* Dodge Demon */}
       <Suspense fallback={null}>
-        <Car progressRef={progressRef} burnoutRef={burnoutRef} />
-        <TyreMarks shots={SHOTS} progressRef={progressRef} />
+        <DriveIn path={PATH} started={started} driveInRef={driveInRef}>
+          <Car progressRef={progressRef} burnoutRef={burnoutRef} driveInRef={driveInRef} />
+          <TyreMarks path={PATH} progressRef={progressRef} driveInRef={driveInRef} />
+        </DriveIn>
+        <WordmarkMask wordmarkRef={wordmarkRef} scrollerRef={scrollerRef} />
         <TyreSmoke burnoutRef={burnoutRef} />
         <Ready onReady={onCarReady} />
       </Suspense>
@@ -222,6 +231,7 @@ function Scene({ scrollerRef, onCarReady, onReflectionsReady }) {
 
 function App() {
   const scrollerRef = useRef(null)
+  const wordmarkRef = useRef(null)
   const [carReady, setCarReady] = useState(false)
   const [reflectionsReady, setReflectionsReady] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -243,7 +253,7 @@ function App() {
         <div className="scroller" ref={scrollerRef}>
           {/* One screen of scrolling per shot; the canvas stays pinned */}
           <div className="track" style={{ height: `${SHOTS.length * 100}%` }}>
-            <h1 className="wordmark">Demon</h1>
+            <h1 className="wordmark" ref={wordmarkRef}>Demon</h1>
 
             <div className="stage">
               <ErrorBoundary onError={() => setFailed(true)}>
@@ -256,6 +266,8 @@ function App() {
                 >
                   <Scene
                     scrollerRef={scrollerRef}
+                    wordmarkRef={wordmarkRef}
+                    started={loaded}
                     onCarReady={() => setCarReady(true)}
                     onReflectionsReady={() => setReflectionsReady(true)}
                   />
