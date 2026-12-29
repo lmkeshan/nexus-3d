@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import './ThemeToggle.css'
+import './IconButton.css'
 
 function ThemeToggle() {
   const [theme, setTheme] = useState(document.documentElement.dataset.theme)
@@ -14,7 +14,7 @@ function ThemeToggle() {
   return (
     <button
       type="button"
-      className="theme-toggle"
+      className="icon-button"
       onClick={toggle}
       aria-label={`Switch to ${next} mode`}
       title={`Switch to ${next} mode`}
