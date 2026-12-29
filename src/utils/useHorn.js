@@ -6,8 +6,8 @@ const START = 0.04
 const LENGTH = 0.3
 const FADE = 0.07
 
-// Press H to honk
-export function useHorn() {
+// Press H to honk, and note the time so the headlights can flash
+export function useHorn(honkedAtRef) {
   useEffect(() => {
     const context = new AudioContext()
     let sound
@@ -42,6 +42,7 @@ export function useHorn() {
       if (event.code !== 'KeyH' || event.repeat) return
       if (event.ctrlKey || event.metaKey || event.altKey) return
 
+      honkedAtRef.current = performance.now()
       honk()
     }
 
@@ -50,5 +51,5 @@ export function useHorn() {
       window.removeEventListener('keydown', onKeyDown)
       context.close()
     }
-  }, [])
+  }, [honkedAtRef])
 }

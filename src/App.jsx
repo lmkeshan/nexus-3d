@@ -7,6 +7,7 @@ import Car from './components/Car'
 import Details from './components/Details'
 import DriveIn from './components/DriveIn'
 import ErrorBoundary from './components/ErrorBoundary'
+import Headlights from './components/Headlights'
 import Loader from './components/Loader'
 import Navbar from './components/Navbar'
 import TyreMarks from './components/TyreMarks'
@@ -137,7 +138,7 @@ function Ready({ onReady }) {
   return null
 }
 
-function Scene({ scrollerRef, started, onCarReady, onReflectionsReady }) {
+function Scene({ scrollerRef, honkedAtRef, started, onCarReady, onReflectionsReady }) {
   const progressRef = useRef(0)
   const burnoutRef = useRef(false)
   const driveInRef = useRef(0)
@@ -216,6 +217,7 @@ function Scene({ scrollerRef, started, onCarReady, onReflectionsReady }) {
       <Suspense fallback={null}>
         <DriveIn path={PATH} started={started} driveInRef={driveInRef}>
           <Car progressRef={progressRef} burnoutRef={burnoutRef} driveInRef={driveInRef} />
+          <Headlights honkedAtRef={honkedAtRef} />
           <TyreMarks path={PATH} progressRef={progressRef} driveInRef={driveInRef} />
         </DriveIn>
         <TyreSmoke burnoutRef={burnoutRef} />
@@ -230,12 +232,13 @@ function Scene({ scrollerRef, started, onCarReady, onReflectionsReady }) {
 
 function App() {
   const scrollerRef = useRef(null)
+  const honkedAtRef = useRef(-Infinity)
   const [carReady, setCarReady] = useState(false)
   const [reflectionsReady, setReflectionsReady] = useState(false)
   const [failed, setFailed] = useState(false)
   const loaded = carReady && reflectionsReady
 
-  useHorn()
+  useHorn(honkedAtRef)
 
   // don't let slow reflections hold up the page
   useEffect(() => {
@@ -266,6 +269,7 @@ function App() {
                 >
                   <Scene
                     scrollerRef={scrollerRef}
+                    honkedAtRef={honkedAtRef}
                     started={loaded}
                     onCarReady={() => setCarReady(true)}
                     onReflectionsReady={() => setReflectionsReady(true)}
