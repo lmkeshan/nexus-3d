@@ -13,6 +13,7 @@ import TyreMarks from './components/TyreMarks'
 import TyreSmoke from './components/TyreSmoke'
 import WordmarkMask from './components/WordmarkMask'
 import { createDrivePath } from './utils/drivePath'
+import { useHorn } from './utils/useHorn'
 import './App.css'
 
 // Camera shots, played in order while scrolling down.
@@ -236,6 +237,8 @@ function App() {
   const [reflectionsReady, setReflectionsReady] = useState(false)
   const [failed, setFailed] = useState(false)
   const loaded = carReady && reflectionsReady
+
+  useHorn()
 
   // don't let slow reflections hold up the page
   useEffect(() => {
